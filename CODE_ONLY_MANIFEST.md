@@ -1,9 +1,9 @@
 # Release publication manifest
 
-This is a proposed code and derived-aggregate package, not a publication or
-deployment. The redistribution and attribution terms for the three dashboard
-assets have not been established; confirm rights and privacy requirements
-before publication or deployment.
+This is a proposed code, derived-aggregate and submission package, not
+authorization to publish or deploy. The redistribution and attribution terms
+for challenge-derived assets and findings have not been established; confirm
+rights and privacy requirements before publication or deployment.
 The [MIT licence](LICENSE) is intended for original code, tests and
 configuration only, to the extent their copyright holders may license them;
 it does not license challenge materials, results, third-party components or
@@ -11,9 +11,10 @@ trademarks. Confirm authority to license all contributions and the permitted
 use of challenge wording and branding before publication.
 
 The original 51 candidates from the previous audit are reviewed below.
-**KEEP** means proposed for this code-only package; **EXCLUDE** means retain
-locally but do not publish. The three listed dashboard assets contain
-challenge-derived aggregates and are proposed for inclusion.
+**KEEP** means proposed for this package; **EXCLUDE** means retain locally but
+do not publish. The three listed dashboard assets and selected submission
+documents contain challenge-derived aggregates or findings and are proposed
+for inclusion.
 
 ## Original 51 candidates
 
@@ -21,7 +22,7 @@ challenge-derived aggregates and are proposed for inclusion.
 |---|---|---|
 | `.dockerignore` | KEEP | Restricts the Docker build context to code and dependencies. |
 | `.github/workflows/docker-validation.yml` | KEEP | Validates bundled assets, image contents and missing-data behavior. |
-| `.gitignore` | KEEP | Excludes private data, outputs, notebooks and reports, except the three runtime assets. |
+| `.gitignore` | KEEP | Excludes private data, outputs, notebooks and source reports; permits the three runtime assets and two selected submission PDFs. |
 | `Dockerfile` | KEEP | Builds the dashboard with its code licence and three runtime assets. |
 | `README.md` | KEEP | Describes the proposed package and outstanding publication rights. |
 | `dashboard/app.py` | KEEP | Application source; static cost descriptions no longer disclose supplied values. |
@@ -62,7 +63,7 @@ challenge-derived aggregates and are proposed for inclusion.
 | `src/data_cleaning.py` | KEEP | Original cleaning source; calculations unchanged. |
 | `src/daytime_behaviour_analysis.py` | KEEP | Original analysis source. |
 | `src/night_demand_forecast.py` | KEEP | Original forecast source. |
-| `src/prepare_public_dashboard.py` | KEEP | Original local aggregate generator; generated assets are excluded. |
+| `src/prepare_public_dashboard.py` | KEEP | Original local aggregate generator; only the selected runtime assets are proposed. |
 | `src/public_dashboard_data.py` | KEEP | Dashboard filtering, validation and aggregate export source. |
 | `tests/test_business_analysis.py` | KEEP | Original regression test. |
 | `tests/test_dashboard_data.py` | KEEP | Original regression test; requires private inputs. |
@@ -82,8 +83,18 @@ Original 51: **33 KEEP, 18 EXCLUDE**.
 | `tests/test_code_only_release.py` | KEEP | Data-free health and missing-asset tests. |
 | `tests/test_data_audit.py` | KEEP | Synthetic tests for private audit references. |
 
-Together with the 33 retained original candidates, these make **37 proposed
-files**. No synthetic dashboard dataset is included.
+## Submission deliverables
+
+| Path | Decision | Reason |
+|---|---|---|
+| `submission/05_cfo_decision_memo.pdf` | KEEP | Selected copy with challenge-derived findings; rights and privacy review remain necessary. |
+| `submission/09_ai_judgment.pdf` | KEEP | Selected sanitized copy; rights and privacy review remain necessary. |
+| `submission/business_answers.md` | KEEP | Aggregate challenge answers; rights and privacy review remain necessary. |
+| `submission/methodology.md` | KEEP | Methods and aggregate experiment results; rights and privacy review remain necessary. |
+
+Together with the 33 retained original candidates and four additional release
+files, these make **41 proposed files**. No synthetic dashboard dataset is
+included.
 
 ## Other local-only files
 
@@ -93,9 +104,9 @@ The six candidates added after the original audit are excluded as well:
 |---|---|---|
 | `notebooks/01_data_audit_public.ipynb` | EXCLUDE | All notebooks are outside this code-only package. |
 | `notebooks/02_data_cleaning_public.ipynb` | EXCLUDE | All notebooks are outside this code-only package. |
-| `reports/10_submission_readiness_public.md` | EXCLUDE | Historical report; all reports are local-only. |
-| `reports/11_dashboard_deployment_audit_public.md` | EXCLUDE | Historical report; all reports are local-only. |
-| `reports/12_public_dashboard_safety_public.md` | EXCLUDE | Historical report; all reports are local-only. |
+| `reports/10_submission_readiness_public.md` | EXCLUDE | Historical report; files under `reports/` are local-only. |
+| `reports/11_dashboard_deployment_audit_public.md` | EXCLUDE | Historical report; files under `reports/` are local-only. |
+| `reports/12_public_dashboard_safety_public.md` | EXCLUDE | Historical report; files under `reports/` are local-only. |
 | `reports/13_publication_manifest.md` | EXCLUDE | Previous data-bearing release inventory. |
 
 The eight previously excluded originals remain excluded:
@@ -136,5 +147,6 @@ ignore rules do not untrack files.
 - The image-layer scanner passed nine synthetic-tar cases, including a raw
   dataset in an earlier layer that was later whiteouted. This checks the
   scanner only, not a built image.
-- The proposed release does not establish rights for the challenge data,
-  derived assets or branding. No hosted deployment has been verified.
+- The proposed release does not establish rights for challenge data, derived
+  assets, findings or branding. The hosted health endpoint returned HTTP 200
+  on 24 December 2026; the deployed image and complete dashboard were not verified.

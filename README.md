@@ -2,22 +2,34 @@
 
 Code for a grocery-delivery analytics project: cleaning, SQL/Pandas analysis,
 experiment evaluation, forecasting and a NiceGUI dashboard. The proposed
-deployment package includes three derived dashboard assets alongside the
-original code.
+package includes three derived dashboard assets and selected submission
+documents alongside the original code.
 
 ## What is excluded
 
-Raw and processed inputs, other derived files, output files, notebooks,
-screenshots and reports are local-only and ignored. The three files under
-`data/public/` are the only data assets allowed in the proposed repository and
-Docker image. They must be added to the repository separately before a GitHub
-Actions or Render checkout can build the image. No synthetic demonstration
+Raw and processed inputs, other derived data files, output files, notebooks,
+screenshots and the original files under `reports/` are local-only and ignored.
+The three files under `data/public/` are the only challenge-derived runtime
+data assets included in the Docker image. The selected submission documents
+below also contain challenge-derived findings. No synthetic demonstration
 dataset is included.
 
-Redistribution and attribution terms for challenge-derived assets have not
-been established. Confirm the applicable permission and privacy requirements
-before publishing, pushing to a public repository or deploying the assets.
-Ignore rules are not an access control and can be overridden.
+Redistribution and attribution terms for challenge-derived assets and findings
+have not been established. Confirm the applicable permission and privacy
+requirements before publishing, pushing to a public repository or deploying
+them. Ignore rules are not an access control and can be overridden.
+
+## Submission Deliverables
+
+- [Live dashboard](https://zippto-intelligence.onrender.com/)
+- [CFO decision memo](submission/05_cfo_decision_memo.pdf)
+- [AI judgment report](submission/09_ai_judgment.pdf)
+- [Business answers](submission/business_answers.md)
+- [Methodology](submission/methodology.md)
+
+The selected documents do not include raw datasets or customer records.
+Aggregates are not a guarantee of anonymity; the combined release requires
+independent disclosure review and confirmation of applicable rights.
 
 ## Setup
 
@@ -78,8 +90,10 @@ With valid assets, `/health` returns HTTP 200; an application started without
 them returns HTTP 503. The
 [Docker validation workflow](.github/workflows/docker-validation.yml) checks
 image contents, asset loading, startup and each missing-asset response.
-Linux Docker and hosted deployment have not been verified locally. On Render,
-use the Docker runtime and `/health` as the health-check path after confirming
+Linux Docker has not been verified locally. The linked hosted `/health`
+endpoint returned HTTP 200 on 24 December 2026; this does not verify the
+deployed image, all dashboard features or disclosure controls. On Render, use
+the Docker runtime and `/health` as the health-check path after confirming
 publication rights and making the assets available to the build.
 
 ## Licence and attribution
@@ -93,7 +107,8 @@ retain their own licences.
 The supplied dataset documentation identifies the challenge as India AI Open,
 Round 2, Data Analyst (Build), but does not state required attribution.
 Confirm the organiser's exact attribution, code-use, derived-data and hosting
-terms before releasing any material beyond this code-only package.
+terms before releasing challenge-derived material, including the dashboard
+assets and submission documents, or using challenge branding.
 
-See the [code-only publication manifest](CODE_ONLY_MANIFEST.md) for the
+See the [publication manifest](CODE_ONLY_MANIFEST.md) for the
 file-by-file release candidates and exclusions.

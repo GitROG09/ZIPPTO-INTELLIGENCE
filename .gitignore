@@ -55,6 +55,8 @@ Thumbs.db
 *.log
 *.png
 *.pdf
+!/submission/05_cfo_decision_memo.pdf
+!/submission/09_ai_judgment.pdf
 *.parquet
 *.feather
 *.pkl
