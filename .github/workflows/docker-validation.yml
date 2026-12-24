@@ -1,0 +1,267 @@
+name: Docker validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check publication-sensitive artifacts
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          private = ("data", "outputs", "notebooks", "reports")
+          present = [name for name in private if Path(name).exists()]
+          if present:
+              raise SystemExit(f"Challenge data and derived artifacts must not be included: {present}")
+          print("Challenge data and derived artifact directories are absent.")
+          PY
+
+      - name: Build dashboard image
+        run: docker build --tag zippto-night-owl:validation .
+
+      - name: Inspect packaged application files
+        shell: bash
+        run: |
+          docker run --rm -i --entrypoint python zippto-night-owl:validation - <<'PY'
+          from pathlib import Path
+
+          root = Path("/app")
+          expected = {
+              "LICENSE",
+              "requirements-dashboard.txt",
+              "dashboard/app.py",
+              "dashboard/style.css",
+              "src/public_dashboard_data.py",
+          }
+          files = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+          links = [str(path) for path in root.rglob("*") if path.is_symlink()]
+          if files != expected or links:
+              raise SystemExit(f"Unexpected /app contents: missing={expected - files}, extra={files - expected}, symlinks={links}")
+          print("Application package contains exactly the expected files.")
+          PY
+
+      - name: Inspect saved image layers
+        shell: bash
+        run: |
+          set -euo pipefail
+          image_archive="$(mktemp)"
+          trap 'rm -f -- "$image_archive"' EXIT
+          docker save --output "$image_archive" zippto-night-owl:validation
+          python - "$image_archive" <<'PY'
+          import csv
+          import io
+          import json
+          from pathlib import PurePosixPath
+          import re
+          import sys
+          import tarfile
+          from collections import Counter
+
+          findings = Counter()
+          identifiers = re.compile(
+              r"(?<![A-Za-z0-9])(?:[A-Za-z]\d{6,7}(?:-[A-Za-z])?|[A-Za-z]{4}\d{3})(?![A-Za-z0-9])"
+          )
+          id_fields = {"customer_id", "order_id", "rider_id", "store_id", "email", "phone"}
+          raw_names = {
+              "orders.csv", "customers.csv", "stores.csv", "riders.csv",
+              "experiment_assignment.csv", "cost_rider_by_hour.csv", "cost_sheet.json",
+          }
+          private_key = re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----")
+          text_suffixes = {".csv", ".json", ".txt", ".md", ".py", ".yml", ".yaml", ".env"}
+          env_templates = {".env.example", ".env.sample", ".env.template", ".env.dist"}
+
+          def inspect_keys(value):
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if key.lower() in id_fields:
+                          findings["identifier field in application JSON"] += 1
+                      inspect_keys(child)
+              elif isinstance(value, list):
+                  for child in value:
+                      inspect_keys(child)
+
+          with tarfile.open(sys.argv[1], "r:*") as image:
+              manifest = json.load(image.extractfile("manifest.json"))
+              if len(manifest) != 1 or not manifest[0].get("Layers"):
+                  raise SystemExit("Unable to identify all layers for the saved image.")
+              for layer_name in manifest[0]["Layers"]:
+                  with image.extractfile(layer_name) as layer_stream:
+                      with tarfile.open(fileobj=layer_stream, mode="r|*") as layer:
+                          for entry in layer:
+                              path = PurePosixPath(entry.name.lstrip("/"))
+                              parts = tuple(part.lower() for part in path.parts)
+                              name = path.name.lower()
+                              if name.startswith(".wh."):
+                                  continue
+                              in_app = bool(parts) and parts[0] == "app"
+                              if any(part in {".git", ".venv", "node_modules"} for part in parts):
+                                  findings["development or virtual-environment path"] += 1
+                              if ("data", "raw") in tuple(zip(parts, parts[1:])) or (
+                                  in_app and name in raw_names
+                              ):
+                                  findings["raw dataset path"] += 1
+                              if in_app and len(parts) > 1 and parts[1] in {
+                                  "tests", "notebooks", "outputs", "data", "data_raw", "data_processed"
+                              }:
+                                  findings["application development or internal-data path"] += 1
+                              if in_app and ("data", "processed") in tuple(zip(parts, parts[1:])):
+                                  findings["application development or internal-data path"] += 1
+                              if name not in env_templates and (name == ".env" or name.startswith(".env.")):
+                                  findings["environment configuration path"] += 1
+                              if name in {".netrc", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519",
+                                          "credentials.json", "service-account.json"} or (
+                                  len(parts) >= 2 and parts[-2:] == (".aws", "credentials")
+                              ) or name.endswith((".p12", ".pfx")):
+                                  findings["credential file path"] += 1
+
+                              if not entry.isfile():
+                                  continue
+                              suffix = path.suffix.lower()
+                              inspect_app_text = in_app and (suffix in text_suffixes or name == ".env")
+                              inspect_key = suffix in {".pem", ".key", ".p8"}
+                              if not (inspect_app_text or inspect_key):
+                                  continue
+                              if entry.size > 10 * 1024 * 1024:
+                                  findings["oversized file could not be inspected"] += 1
+                                  continue
+                              data = layer.extractfile(entry).read()
+                              if private_key.search(data):
+                                  findings["private-key material"] += 1
+                              if not inspect_app_text:
+                                  continue
+                              text = data.decode("utf-8-sig")
+                              if identifiers.search(text):
+                                  findings["identifier-shaped value in application text"] += 1
+                              if suffix == ".csv":
+                                  headers = next(csv.reader(io.StringIO(text)), [])
+                                  if id_fields.intersection(header.strip().lower() for header in headers):
+                                      findings["identifier field in application CSV"] += 1
+                              elif suffix == ".json":
+                                  inspect_keys(json.loads(text))
+
+          if findings:
+              for category, count in sorted(findings.items()):
+                  print(f"{category}: {count} finding(s)", file=sys.stderr)
+              raise SystemExit("Image-layer inspection failed; contents were not logged.")
+          print("Inspected every saved image layer; no configured prohibited paths or content found.")
+          PY
+
+      - name: Verify health success with a mocked loader
+        shell: bash
+        run: |
+          docker run --rm -i --entrypoint python zippto-night-owl:validation - <<'PY'
+          import json
+          import runpy
+          from unittest.mock import patch
+
+          with patch("nicegui.ui.run"):
+              app = runpy.run_path("/app/dashboard/app.py", run_name="__main__")
+          with patch.dict(app["health"].__globals__, {"load_data": lambda: object()}):
+              response = app["health"]()
+          assert response.status_code == 200
+          assert json.loads(response.body) == {"status": "ok"}
+          print("Health returns success when the loader succeeds (mocked, no data).")
+          PY
+
+      - name: Start dashboard and verify endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name zippto-validation \
+            --publish 127.0.0.1:18081:9191 --env PORT=9191 \
+            zippto-night-owl:validation
+
+          response="$(mktemp)"
+          trap 'rm -f -- "$response"' EXIT
+          ready=false
+          for attempt in {1..60}; do
+            status="$(curl --silent --output "$response" --write-out '%{http_code}' \
+              --max-time 2 http://127.0.0.1:18081/health || true)"
+            if [[ "$status" == 503 ]]; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$ready" != true ]]; then
+            echo "Dashboard did not report missing data on the configured container port." >&2
+            exit 1
+          fi
+          python -c 'import json, sys; assert json.load(open(sys.argv[1])) == {"status": "unavailable", "detail": "Check the public dashboard assets and service logs."}' "$response"
+          logs="$(docker logs zippto-validation 2>&1)"
+          [[ "$logs" == *"Missing data/public/aggregates.csv"* ]]
+          html="$(curl --silent --show-error --fail --max-time 10 \
+            http://127.0.0.1:18081/)"
+          [[ "$html" == *"<title>Zippto Intelligence | Night Owl Analytics</title>"* ]]
+          [[ "$html" == *"/_nicegui/"* && "$html" == *'id="app"'* ]]
+          echo "Dashboard root is accessible and health safely reports unavailable data."
+
+      - name: Verify missing assets fail closed
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asset in aggregates.csv hourly.csv metadata.json; do
+            name="zippto-missing-${asset%%.*}"
+            docker run --detach --name "$name" \
+              --publish 127.0.0.1:18082:9192 --env PORT=9192 \
+              --entrypoint sh zippto-night-owl:validation \
+              -c 'set -eu; mkdir -p /app/data/public; for name in aggregates.csv hourly.csv metadata.json; do [ "$name" = "$1" ] && break; : > "/app/data/public/$name"; done; exec python dashboard/app.py' sh "$asset"
+
+            response="$(mktemp)"
+            status=""
+            for attempt in {1..60}; do
+              status="$(curl --silent --output "$response" --write-out '%{http_code}' \
+                --max-time 2 http://127.0.0.1:18082/health || true)"
+              if [[ "$status" == 503 ]]; then
+                break
+              fi
+              sleep 2
+            done
+            if [[ "$status" != 503 ]]; then
+              echo "Missing $asset did not produce HTTP 503; got $status." >&2
+              exit 1
+            fi
+            python -c 'import json, sys; assert json.load(open(sys.argv[1])) == {"status": "unavailable", "detail": "Check the public dashboard assets and service logs."}' "$response"
+            rm -f -- "$response"
+            logs="$(docker logs "$name" 2>&1)"
+            [[ "$logs" == *"Missing data/public/$asset"* ]]
+            docker rm --force "$name" > /dev/null
+            echo "Missing $asset returned a safe 503 and an actionable server log."
+          done
+
+      - name: Print container logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          for name in zippto-validation zippto-missing-aggregates zippto-missing-hourly zippto-missing-metadata; do
+            if docker inspect "$name" > /dev/null 2>&1; then
+              echo "::group::Logs for $name"
+              docker logs "$name" 2>&1 || true
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Remove test containers
+        if: always()
+        shell: bash
+        run: |
+          for name in zippto-validation zippto-missing-aggregates zippto-missing-hourly zippto-missing-metadata; do
+            if docker inspect "$name" > /dev/null 2>&1; then
+              docker rm --force "$name"
+            fi
+          done

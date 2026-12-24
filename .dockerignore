@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!LICENSE
+!requirements-dashboard.txt
+!dashboard/
+dashboard/*
+!dashboard/app.py
+!dashboard/style.css
+!src/
+src/*
+!src/public_dashboard_data.py
