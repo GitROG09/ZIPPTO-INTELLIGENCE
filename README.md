@@ -1,22 +1,23 @@
 # ZIPPTO INTELLIGENCE
 
 Code for a grocery-delivery analytics project: cleaning, SQL/Pandas analysis,
-experiment evaluation, forecasting and a NiceGUI dashboard. This is a
-**code-only release**; no challenge data or challenge-derived results are
-distributed.
+experiment evaluation, forecasting and a NiceGUI dashboard. The proposed
+deployment package includes three derived dashboard assets alongside the
+original code.
 
 ## What is excluded
 
-Raw and processed inputs, public aggregate assets, output files, notebooks,
-screenshots and reports are local-only and ignored. Their presence on one
-developer's machine does not make them part of the repository or image.
-The original historical README is retained locally with the excluded reports.
-No synthetic demonstration dataset is included.
+Raw and processed inputs, other derived files, output files, notebooks,
+screenshots and reports are local-only and ignored. The three files under
+`data/public/` are the only data assets allowed in the proposed repository and
+Docker image. They must be added to the repository separately before a GitHub
+Actions or Render checkout can build the image. No synthetic demonstration
+dataset is included.
 
-Challenge data, derived datasets and results are excluded because their
-redistribution and attribution terms have not been established. Do not
-redistribute them until the applicable permission and privacy requirements are
-confirmed. Ignore rules are not an access control and can be overridden.
+Redistribution and attribution terms for challenge-derived assets have not
+been established. Confirm the applicable permission and privacy requirements
+before publishing, pushing to a public repository or deploying the assets.
+Ignore rules are not an access control and can be overridden.
 
 ## Setup
 
@@ -51,11 +52,11 @@ Do not upload the reference file or other local inputs and outputs.
 
 ## Dashboard and Docker
 
-The dashboard expects independently authorized, schema-compatible aggregate
-assets in `data/public/` at runtime. None are included. Without them, the
-root page can load but displays a data-unavailable message and `/health`
-returns HTTP 503 with a generic response; details are logged on the server.
-No order-level data is used as a fallback.
+The dashboard expects the three schema-compatible aggregate assets in
+`data/public/` at runtime. Without them, the root page can load but displays a
+data-unavailable message and `/health` returns HTTP 503 with a generic
+response; details are logged on the server. No order-level data is used as a
+fallback.
 
 ```powershell
 $env:HOST = "127.0.0.1"
@@ -64,7 +65,8 @@ $env:PORT = "8080"
 ```
 
 The app defaults to `0.0.0.0:8080`; use loopback for local-only access.
-The image also contains no data:
+The image build requires the three runtime assets and copies only those data
+files:
 
 ```bash
 docker build -t zippto-intelligence .
@@ -72,13 +74,13 @@ docker run --rm -p 127.0.0.1:8080:8080 -e PORT=8080 zippto-intelligence
 curl -i http://127.0.0.1:8080/health
 ```
 
-The expected response without assets is HTTP 503, **not** healthy service.
-The [Docker validation workflow](.github/workflows/docker-validation.yml)
-checks image contents, startup, the unavailable response, each missing asset,
-and a mocked successful health response. It does not validate metrics or
-charts with a real dataset. Linux Docker and hosted deployment have not been
-verified locally. No hosting configuration is included; the health check
-remains unavailable until authorized runtime assets are separately supplied.
+With valid assets, `/health` returns HTTP 200; an application started without
+them returns HTTP 503. The
+[Docker validation workflow](.github/workflows/docker-validation.yml) checks
+image contents, asset loading, startup and each missing-asset response.
+Linux Docker and hosted deployment have not been verified locally. On Render,
+use the Docker runtime and `/health` as the health-check path after confirming
+publication rights and making the assets available to the build.
 
 ## Licence and attribution
 

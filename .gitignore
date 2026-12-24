@@ -39,8 +39,14 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 
-# Challenge inputs, private reference data, results and historical evidence.
-/data/
+# Challenge inputs and derived assets remain private except the three
+# dashboard runtime assets intended for the deployment package.
+/data/*
+!/data/public/
+/data/public/*
+!/data/public/aggregates.csv
+!/data/public/hourly.csv
+!/data/public/metadata.json
 /outputs/
 /notebooks/
 /reports/

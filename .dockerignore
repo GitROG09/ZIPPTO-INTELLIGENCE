@@ -9,3 +9,10 @@ dashboard/*
 !src/
 src/*
 !src/public_dashboard_data.py
+!data/
+data/*
+!data/public/
+data/public/*
+!data/public/aggregates.csv
+!data/public/hourly.csv
+!data/public/metadata.json

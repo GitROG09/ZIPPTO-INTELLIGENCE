@@ -24,11 +24,24 @@ jobs:
           python - <<'PY'
           from pathlib import Path
 
-          private = ("data", "outputs", "notebooks", "reports")
+          private = ("outputs", "notebooks", "reports", ".venv")
           present = [name for name in private if Path(name).exists()]
           if present:
-              raise SystemExit(f"Challenge data and derived artifacts must not be included: {present}")
-          print("Challenge data and derived artifact directories are absent.")
+              raise SystemExit(f"Private artifact directories must not be included: {present}")
+          expected = {
+              Path("data/public/aggregates.csv"),
+              Path("data/public/hourly.csv"),
+              Path("data/public/metadata.json"),
+          }
+          root = Path("data")
+          actual = {path for path in root.rglob("*") if path.is_file()}
+          links = [str(path) for path in root.rglob("*") if path.is_symlink()]
+          if actual != expected or links:
+              raise SystemExit(
+                  f"Invalid data checkout: missing={expected - actual}, "
+                  f"extra={actual - expected}, symlinks={links}"
+              )
+          print("Only the three approved runtime assets are present.")
           PY
 
       - name: Build dashboard image
@@ -47,6 +60,9 @@ jobs:
               "dashboard/app.py",
               "dashboard/style.css",
               "src/public_dashboard_data.py",
+              "data/public/aggregates.csv",
+              "data/public/hourly.csv",
+              "data/public/metadata.json",
           }
           files = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
           links = [str(path) for path in root.rglob("*") if path.is_symlink()]
@@ -80,6 +96,13 @@ jobs:
           raw_names = {
               "orders.csv", "customers.csv", "stores.csv", "riders.csv",
               "experiment_assignment.csv", "cost_rider_by_hour.csv", "cost_sheet.json",
+          }
+          allowed_data_paths = {
+              ("app", "data"),
+              ("app", "data", "public"),
+              ("app", "data", "public", "aggregates.csv"),
+              ("app", "data", "public", "hourly.csv"),
+              ("app", "data", "public", "metadata.json"),
           }
           private_key = re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----")
           text_suffixes = {".csv", ".json", ".txt", ".md", ".py", ".yml", ".yaml", ".env"}
@@ -116,8 +139,10 @@ jobs:
                               ):
                                   findings["raw dataset path"] += 1
                               if in_app and len(parts) > 1 and parts[1] in {
-                                  "tests", "notebooks", "outputs", "data", "data_raw", "data_processed"
+                                  "tests", "notebooks", "outputs", "reports", "data_raw", "data_processed"
                               }:
+                                  findings["application development or internal-data path"] += 1
+                              if in_app and len(parts) > 1 and parts[1] == "data" and parts not in allowed_data_paths:
                                   findings["application development or internal-data path"] += 1
                               if in_app and ("data", "processed") in tuple(zip(parts, parts[1:])):
                                   findings["application development or internal-data path"] += 1
@@ -161,21 +186,14 @@ jobs:
           print("Inspected every saved image layer; no configured prohibited paths or content found.")
           PY
 
-      - name: Verify health success with a mocked loader
+      - name: Verify bundled assets load
         shell: bash
         run: |
           docker run --rm -i --entrypoint python zippto-night-owl:validation - <<'PY'
-          import json
-          import runpy
-          from unittest.mock import patch
+          from src.public_dashboard_data import load_data
 
-          with patch("nicegui.ui.run"):
-              app = runpy.run_path("/app/dashboard/app.py", run_name="__main__")
-          with patch.dict(app["health"].__globals__, {"load_data": lambda: object()}):
-              response = app["health"]()
-          assert response.status_code == 200
-          assert json.loads(response.body) == {"status": "ok"}
-          print("Health returns success when the loader succeeds (mocked, no data).")
+          load_data()
+          print("All bundled dashboard assets loaded and passed validation.")
           PY
 
       - name: Start dashboard and verify endpoints
@@ -192,24 +210,22 @@ jobs:
           for attempt in {1..60}; do
             status="$(curl --silent --output "$response" --write-out '%{http_code}' \
               --max-time 2 http://127.0.0.1:18081/health || true)"
-            if [[ "$status" == 503 ]]; then
+            if [[ "$status" == 200 ]]; then
               ready=true
               break
             fi
             sleep 2
           done
           if [[ "$ready" != true ]]; then
-            echo "Dashboard did not report missing data on the configured container port." >&2
+            echo "Dashboard did not become healthy on the configured container port." >&2
             exit 1
           fi
-          python -c 'import json, sys; assert json.load(open(sys.argv[1])) == {"status": "unavailable", "detail": "Check the public dashboard assets and service logs."}' "$response"
-          logs="$(docker logs zippto-validation 2>&1)"
-          [[ "$logs" == *"Missing data/public/aggregates.csv"* ]]
+          python -c 'import json, sys; assert json.load(open(sys.argv[1])) == {"status": "ok"}' "$response"
           html="$(curl --silent --show-error --fail --max-time 10 \
             http://127.0.0.1:18081/)"
           [[ "$html" == *"<title>Zippto Intelligence | Night Owl Analytics</title>"* ]]
           [[ "$html" == *"/_nicegui/"* && "$html" == *'id="app"'* ]]
-          echo "Dashboard root is accessible and health safely reports unavailable data."
+          echo "Dashboard root is accessible and health reports success with bundled assets."
 
       - name: Verify missing assets fail closed
         shell: bash
@@ -220,7 +236,7 @@ jobs:
             docker run --detach --name "$name" \
               --publish 127.0.0.1:18082:9192 --env PORT=9192 \
               --entrypoint sh zippto-night-owl:validation \
-              -c 'set -eu; mkdir -p /app/data/public; for name in aggregates.csv hourly.csv metadata.json; do [ "$name" = "$1" ] && break; : > "/app/data/public/$name"; done; exec python dashboard/app.py' sh "$asset"
+              -c 'set -eu; rm -- "/app/data/public/$1"; exec python dashboard/app.py' sh "$asset"
 
             response="$(mktemp)"
             status=""

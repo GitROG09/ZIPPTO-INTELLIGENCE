@@ -1,30 +1,34 @@
-# Code-only publication manifest
+# Release publication manifest
 
-This is a proposed source-only package, not a publication or deployment.
+This is a proposed code and derived-aggregate package, not a publication or
+deployment. The redistribution and attribution terms for the three dashboard
+assets have not been established; confirm rights and privacy requirements
+before publication or deployment.
 The [MIT licence](LICENSE) is intended for original code, tests and
 configuration only, to the extent their copyright holders may license them;
 it does not license challenge materials, results, third-party components or
 trademarks. Confirm authority to license all contributions and the permitted
 use of challenge wording and branding before publication.
 
-The original 51 KEEP candidates from the previous audit are reviewed below.
+The original 51 candidates from the previous audit are reviewed below.
 **KEEP** means proposed for this code-only package; **EXCLUDE** means retain
-locally but do not publish. No challenge-derived data or results are included.
+locally but do not publish. The three listed dashboard assets contain
+challenge-derived aggregates and are proposed for inclusion.
 
 ## Original 51 candidates
 
 | Path | Decision | Reason |
 |---|---|---|
 | `.dockerignore` | KEEP | Restricts the Docker build context to code and dependencies. |
-| `.github/workflows/docker-validation.yml` | KEEP | Validates the data-free image and missing-data behavior. |
-| `.gitignore` | KEEP | Excludes challenge data, outputs, notebooks and reports. |
-| `Dockerfile` | KEEP | Builds the dashboard and includes its code licence without copying data. |
-| `README.md` | KEEP | Rewritten for the code-only release; historical version is private. |
+| `.github/workflows/docker-validation.yml` | KEEP | Validates bundled assets, image contents and missing-data behavior. |
+| `.gitignore` | KEEP | Excludes private data, outputs, notebooks and reports, except the three runtime assets. |
+| `Dockerfile` | KEEP | Builds the dashboard with its code licence and three runtime assets. |
+| `README.md` | KEEP | Describes the proposed package and outstanding publication rights. |
 | `dashboard/app.py` | KEEP | Application source; static cost descriptions no longer disclose supplied values. |
 | `dashboard/style.css` | KEEP | Original application styling. |
-| `data/public/aggregates.csv` | EXCLUDE | Challenge-derived runtime data. |
-| `data/public/hourly.csv` | EXCLUDE | Challenge-derived runtime data. |
-| `data/public/metadata.json` | EXCLUDE | Challenge-derived runtime data and summaries. |
+| `data/public/aggregates.csv` | KEEP | Challenge-derived runtime data; publication rights remain unconfirmed. |
+| `data/public/hourly.csv` | KEEP | Challenge-derived runtime data; publication rights remain unconfirmed. |
+| `data/public/metadata.json` | KEEP | Challenge-derived runtime summaries; publication rights remain unconfirmed. |
 | `notebooks/03_business_analysis.ipynb` | EXCLUDE | Saved analytical outputs. |
 | `notebooks/07_daytime_behaviour.ipynb` | EXCLUDE | Saved analytical outputs. |
 | `notebooks/08_night_demand_forecast.ipynb` | EXCLUDE | Saved analytical outputs. |
@@ -37,7 +41,7 @@ locally but do not publish. No challenge-derived data or results are included.
 | `outputs/night_demand_forecast.csv` | EXCLUDE | Challenge-derived results. |
 | `outputs/night_demand_forecast.json` | EXCLUDE | Challenge-derived results. |
 | `outputs/unit_economics.csv` | EXCLUDE | Challenge-derived results. |
-| `render.yaml` | EXCLUDE | The data-free service fails its hosting health check; preserve locally only. |
+| `render.yaml` | EXCLUDE | Local hosting configuration; preserve locally only. |
 | `reports/05_cfo_decision_memo.md` | EXCLUDE | Contains challenge-derived findings. |
 | `reports/05_cfo_decision_memo.pdf` | EXCLUDE | Contains challenge-derived findings. |
 | `reports/07_daytime_behaviour.md` | EXCLUDE | Contains challenge-derived findings. |
@@ -67,9 +71,9 @@ locally but do not publish. No challenge-derived data or results are included.
 | `tests/test_night_demand_forecast.py` | KEEP | Original tests; saved-output test requires private results. |
 | `tests/test_public_dashboard.py` | KEEP | Original regression tests; require private inputs. |
 
-Original 51: **30 KEEP, 21 EXCLUDE**.
+Original 51: **33 KEEP, 18 EXCLUDE**.
 
-## New code-only candidates
+## Additional release files
 
 | Path | Decision | Reason |
 |---|---|---|
@@ -78,9 +82,8 @@ Original 51: **30 KEEP, 21 EXCLUDE**.
 | `tests/test_code_only_release.py` | KEEP | Data-free health and missing-asset tests. |
 | `tests/test_data_audit.py` | KEEP | Synthetic tests for private audit references. |
 
-Together with the 30 retained original candidates, these make **34 proposed
-code-only files**. The tests use invented fixture values; no synthetic dashboard
-dataset is included.
+Together with the 33 retained original candidates, these make **37 proposed
+files**. No synthetic dashboard dataset is included.
 
 ## Other local-only files
 
@@ -110,9 +113,10 @@ The eight previously excluded originals remain excluded:
 
 `reports/README_internal.md` is the preserved historical README and
 `data/private/audit_reference_counts.json` holds local preliminary references;
-both are excluded. All other files under `data/`, `outputs/`, `notebooks/` and
-`reports/` are excluded too, including raw inputs and processed datasets.
-Ignored files may still be force-added, and ignore rules do not untrack files.
+both are excluded. Other than the three runtime assets listed above, files
+under `data/`, `outputs/`, `notebooks/` and `reports/` are excluded, including
+raw inputs and processed datasets. Ignored files may still be force-added, and
+ignore rules do not untrack files.
 
 ## Verification and limitations
 
@@ -120,17 +124,17 @@ Ignored files may still be force-added, and ignore rules do not untrack files.
   The code-only tests pass separately without those inputs.
 - Forty-nine pre-existing private inputs, outputs, notebooks and reports
   matched their pre-change SHA-256 hashes.
-- A data-free Windows server returned a safe HTTP 503 for each individually
-  missing asset, while the root returned HTTP 200 with application markers.
+- Before runtime assets were added to the image configuration, a data-free
+  Windows server returned a safe HTTP 503 for each individually missing asset,
+  while the root returned HTTP 200 with application markers.
   The missing filename appeared in server logs, not the client response.
 - In an isolated local browser, the data-free dashboard displayed its generic
   unavailable-data message after loading.
 - Workflow YAML and Bash syntax were checked locally. Docker is unavailable;
   no Linux image build, GitHub Actions run or hosted deployment is claimed.
-  Successful health was tested with a mocked loader, not a real dataset.
+  The earlier data-free workflow tested successful health with a mocked loader.
 - The image-layer scanner passed nine synthetic-tar cases, including a raw
   dataset in an earlier layer that was later whiteouted. This checks the
   scanner only, not a built image.
-- The code-only release does not establish rights for the challenge data,
-  derived assets or branding, and it does not provide a working
-  data-populated public dashboard.
+- The proposed release does not establish rights for the challenge data,
+  derived assets or branding. No hosted deployment has been verified.

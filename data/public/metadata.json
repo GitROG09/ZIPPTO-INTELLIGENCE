@@ -1,0 +1,1140 @@
+{
+  "period_start": "2026-09-28",
+  "period_end": "2026-11-22",
+  "allocation": {
+    "eligible_store_night_count": 896.0,
+    "zero_order_store_night_count": 0.0
+  },
+  "quality": {
+    "raw_rows": 340249,
+    "cleaned_rows": 336547,
+    "exact_duplicates": 1133,
+    "equivalent_duplicates": 2569,
+    "conflicts": 0,
+    "utc_converted": 102224,
+    "invalid_timestamps": 0,
+    "test_rows": 917,
+    "matched_refunds": 10005,
+    "unmatched_refunds": 0,
+    "quarantined_refunds": 0,
+    "unknown_cities": 0,
+    "missing_cities": 0,
+    "quality_checks": [
+      {
+        "name": "delivered_population_unique_and_eligible",
+        "passed": true,
+        "expectation": "One unique, delivered, non-test, conflict-resolved row per order with a valid IST timestamp."
+      },
+      {
+        "name": "night_classification_uses_ist",
+        "passed": true,
+        "expectation": "Every normalized timestamp's <04:00 IST classification agrees with is_night_order."
+      },
+      {
+        "name": "canonical_order_cities",
+        "passed": true,
+        "expectation": "Every delivered order city is one of Bengaluru, Mumbai, Gurugram, or Hyderabad."
+      },
+      {
+        "name": "assignment_rows_unique_and_valid",
+        "passed": true,
+        "expectation": "One valid, dated assignment per customer with a known experiment group."
+      },
+      {
+        "name": "assigned_customer_coverage",
+        "passed": true,
+        "expectation": "Expected count is zero."
+      },
+      {
+        "name": "delivered_customer_assignment_coverage",
+        "passed": true,
+        "expectation": "Expected count is zero."
+      },
+      {
+        "name": "night_store_eligibility",
+        "passed": true,
+        "expectation": "Expected count is zero."
+      },
+      {
+        "name": "rider_cost_has_one_valid_row_per_hour",
+        "passed": true,
+        "expectation": "Hourly rider cost is defined exactly once for each local hour 0 through 23."
+      },
+      {
+        "name": "refund_records_valid_and_reconciled",
+        "passed": true,
+        "expectation": "Refund suffix, original delivered-order link, quarantine flag, and positive amount are valid."
+      },
+      {
+        "name": "refund_join_preserves_order_cardinality",
+        "passed": true,
+        "expectation": "Aggregated refund linkage leaves one row per delivered order."
+      },
+      {
+        "name": "dimension_joins_do_not_amplify_orders",
+        "passed": true,
+        "expectation": "Customer, store, and rider joins preserve order row count and uniqueness."
+      },
+      {
+        "name": "cleaning_audit_matches_processed_rows",
+        "passed": true,
+        "expectation": "Cleaning audit agrees with the delivered Parquet population and says raw data is unchanged."
+      },
+      {
+        "name": "raw_utc_timestamp_count_matches_phase_one_audit",
+        "passed": true,
+        "expectation": "Count explicit UTC suffixes in raw timestamp text and match the original audit."
+      }
+    ],
+    "comparisons_passed": 161,
+    "comparisons_total": 161,
+    "raw_hashes_unchanged": true
+  },
+  "experiment": {
+    "outcomes": {
+      "night_conversion": {
+        "difference_treatment_minus_control": 0.0035309975322002363,
+        "bootstrap_95_percent_confidence_interval": [
+          -0.004359525099498994,
+          0.01173991360573758
+        ],
+        "holm_adjusted_p_value_across_primary_outcomes": 0.8255100917708289,
+        "statistically_significant_after_holm_0_05": false
+      },
+      "night_order_frequency": {
+        "difference_treatment_minus_control": 0.0965766746539306,
+        "bootstrap_95_percent_confidence_interval": [
+          0.06645093524893907,
+          0.1259150231017729
+        ],
+        "holm_adjusted_p_value_across_primary_outcomes": 9.965850295907e-10,
+        "statistically_significant_after_holm_0_05": true
+      },
+      "night_aov_conditional_on_night_purchasing": {
+        "difference_treatment_minus_control": -0.44502098011690805,
+        "bootstrap_95_percent_confidence_interval": [
+          -6.199065820221622,
+          5.469429549976992
+        ],
+        "holm_adjusted_p_value_across_primary_outcomes": 0.8844623442198324,
+        "statistically_significant_after_holm_0_05": false
+      },
+      "net_gmv_per_assigned_user": {
+        "difference_treatment_minus_control": 72.65903359450931,
+        "bootstrap_95_percent_confidence_interval": [
+          35.59233301792678,
+          110.99032834823775
+        ],
+        "holm_adjusted_p_value_across_primary_outcomes": 0.0005495768168968445,
+        "statistically_significant_after_holm_0_05": true
+      },
+      "contribution_margin_per_assigned_user": {
+        "difference_treatment_minus_control": -14.158698670461888,
+        "bootstrap_95_percent_confidence_interval": [
+          -20.32409582390553,
+          -8.036971990348434
+        ],
+        "holm_adjusted_p_value_across_primary_outcomes": 4.213855132551888e-05,
+        "statistically_significant_after_holm_0_05": true
+      },
+      "daytime_order_frequency": {
+        "difference_treatment_minus_control": 0.03262988520956345,
+        "bootstrap_95_percent_confidence_interval": [
+          -0.028323323961912193,
+          0.09348069294461446
+        ],
+        "holm_adjusted_p_value_across_primary_outcomes": 0.8255100917708289,
+        "statistically_significant_after_holm_0_05": false
+      }
+    },
+    "interaction_p": {
+      "night_order_frequency": 5.273285151339996e-12,
+      "night_conversion": 1.2417161647483549e-11
+    },
+    "dashboard": {
+      "groups": [
+        {
+          "experiment_group": "control",
+          "assigned_users": 20902,
+          "night_orders": 13589.0,
+          "net_gmv_per_user": 2228.2872409338815,
+          "margin_per_user": 326.13144176546206,
+          "night_conversion": 21.17500717634676,
+          "night_orders_per_user": 0.650129174241699
+        },
+        {
+          "experiment_group": "free_delivery",
+          "assigned_users": 21098,
+          "night_orders": 15754.0,
+          "net_gmv_per_user": 2300.9462745283913,
+          "margin_per_user": 311.9727430950001,
+          "night_conversion": 21.528106929566786,
+          "night_orders_per_user": 0.74670584889563
+        }
+      ],
+      "weekly": [
+        {
+          "week": "W1",
+          "group": "control",
+          "night orders / user": 0.07937039517749497
+        },
+        {
+          "week": "W1",
+          "group": "free_delivery",
+          "night orders / user": 0.10839890036970329
+        },
+        {
+          "week": "W2",
+          "group": "control",
+          "night orders / user": 0.07889197206008994
+        },
+        {
+          "week": "W2",
+          "group": "free_delivery",
+          "night orders / user": 0.10034126457484122
+        },
+        {
+          "week": "W3",
+          "group": "control",
+          "night orders / user": 0.08511147258635537
+        },
+        {
+          "week": "W3",
+          "group": "free_delivery",
+          "night orders / user": 0.09536448952507347
+        },
+        {
+          "week": "W4",
+          "group": "control",
+          "night orders / user": 0.07903549899531145
+        },
+        {
+          "week": "W4",
+          "group": "free_delivery",
+          "night orders / user": 0.09043511233292255
+        },
+        {
+          "week": "W5",
+          "group": "control",
+          "night orders / user": 0.08013587216534303
+        },
+        {
+          "week": "W5",
+          "group": "free_delivery",
+          "night orders / user": 0.08830220874016495
+        },
+        {
+          "week": "W6",
+          "group": "control",
+          "night orders / user": 0.08147545689407712
+        },
+        {
+          "week": "W6",
+          "group": "free_delivery",
+          "night orders / user": 0.09166745663096028
+        },
+        {
+          "week": "W7",
+          "group": "control",
+          "night orders / user": 0.08185819538800115
+        },
+        {
+          "week": "W7",
+          "group": "free_delivery",
+          "night orders / user": 0.08797042373684709
+        },
+        {
+          "week": "W8",
+          "group": "control",
+          "night orders / user": 0.08425031097502632
+        },
+        {
+          "week": "W8",
+          "group": "free_delivery",
+          "night orders / user": 0.08422599298511707
+        }
+      ]
+    }
+  },
+  "forecast": {
+    "history": {
+      "complete_weeks": 8,
+      "total_weekly": [
+        {
+          "week_start": "2026-09-28",
+          "night_orders": 3946
+        },
+        {
+          "week_start": "2026-10-05",
+          "night_orders": 3766
+        },
+        {
+          "week_start": "2026-10-12",
+          "night_orders": 3791
+        },
+        {
+          "week_start": "2026-10-19",
+          "night_orders": 3560
+        },
+        {
+          "week_start": "2026-10-26",
+          "night_orders": 3538
+        },
+        {
+          "week_start": "2026-11-02",
+          "night_orders": 3637
+        },
+        {
+          "week_start": "2026-11-09",
+          "night_orders": 3567
+        },
+        {
+          "week_start": "2026-11-16",
+          "night_orders": 3538
+        }
+      ],
+      "city_weekly": [
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-09-28",
+          "night_orders": 1387
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-09-28",
+          "night_orders": 642
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-09-28",
+          "night_orders": 697
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-09-28",
+          "night_orders": 1220
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-10-05",
+          "night_orders": 1302
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-10-05",
+          "night_orders": 687
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-10-05",
+          "night_orders": 649
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-10-05",
+          "night_orders": 1128
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-10-12",
+          "night_orders": 1316
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-10-12",
+          "night_orders": 686
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-10-12",
+          "night_orders": 656
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-10-12",
+          "night_orders": 1133
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-10-19",
+          "night_orders": 1221
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-10-19",
+          "night_orders": 657
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-10-19",
+          "night_orders": 608
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-10-19",
+          "night_orders": 1074
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-10-26",
+          "night_orders": 1230
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-10-26",
+          "night_orders": 632
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-10-26",
+          "night_orders": 614
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-10-26",
+          "night_orders": 1062
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-11-02",
+          "night_orders": 1217
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-11-02",
+          "night_orders": 654
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-11-02",
+          "night_orders": 629
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-11-02",
+          "night_orders": 1137
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-11-09",
+          "night_orders": 1174
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-11-09",
+          "night_orders": 662
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-11-09",
+          "night_orders": 623
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-11-09",
+          "night_orders": 1108
+        },
+        {
+          "city": "Bengaluru",
+          "week_start": "2026-11-16",
+          "night_orders": 1223
+        },
+        {
+          "city": "Gurugram",
+          "week_start": "2026-11-16",
+          "night_orders": 619
+        },
+        {
+          "city": "Hyderabad",
+          "week_start": "2026-11-16",
+          "night_orders": 585
+        },
+        {
+          "city": "Mumbai",
+          "week_start": "2026-11-16",
+          "night_orders": 1111
+        }
+      ]
+    },
+    "selected_model": "last_week",
+    "model_performance": [
+      {
+        "model": "last_week",
+        "backtest_predictions": 14,
+        "origin_count": 5,
+        "order_mae": 94.0,
+        "order_wape_percent": 2.633738267256389,
+        "mean_forecast_minus_actual": 63.714285714285715,
+        "gross_gmv_wape_percent": 2.696424028357076,
+        "contribution_margin_mae_inr": 4291.285027235558
+      },
+      {
+        "model": "rolling_3",
+        "backtest_predictions": 14,
+        "origin_count": 5,
+        "order_mae": 131.00000000000006,
+        "order_wape_percent": 3.6704224788360333,
+        "mean_forecast_minus_actual": 129.95238095238105,
+        "gross_gmv_wape_percent": 3.6688380735317816,
+        "contribution_margin_mae_inr": 4876.264009523764
+      },
+      {
+        "model": "damped_trend",
+        "backtest_predictions": 14,
+        "origin_count": 5,
+        "order_mae": 116.44866071428571,
+        "order_wape_percent": 3.2627158924890427,
+        "mean_forecast_minus_actual": 8.984375,
+        "gross_gmv_wape_percent": 3.2797628447092597,
+        "contribution_margin_mae_inr": 5751.0961890918625
+      }
+    ],
+    "residual_counts": {
+      "1": 5,
+      "2": 4,
+      "3": 3,
+      "4": 2
+    },
+    "weekly_forecast": [
+      {
+        "week_start": "2026-11-23",
+        "week_end": "2026-11-29",
+        "orders": 3538.0,
+        "orders_lower": 3307.0,
+        "orders_upper": 3637.0
+      },
+      {
+        "week_start": "2026-11-30",
+        "week_end": "2026-12-06",
+        "orders": 3538.0,
+        "orders_lower": 3285.0,
+        "orders_upper": 3615.0
+      },
+      {
+        "week_start": "2026-12-07",
+        "week_end": "2026-12-13",
+        "orders": 3538.0,
+        "orders_lower": 3384.0,
+        "orders_upper": 3545.0
+      },
+      {
+        "week_start": "2026-12-14",
+        "week_end": "2026-12-20",
+        "orders": 3538.0,
+        "orders_lower": 3314.0,
+        "orders_upper": 3538.0
+      }
+    ],
+    "city_weekly_forecast": [
+      {
+        "city": "Bengaluru",
+        "week_start": "2026-11-23",
+        "orders": 1223.0
+      },
+      {
+        "city": "Gurugram",
+        "week_start": "2026-11-23",
+        "orders": 619.0
+      },
+      {
+        "city": "Hyderabad",
+        "week_start": "2026-11-23",
+        "orders": 585.0
+      },
+      {
+        "city": "Mumbai",
+        "week_start": "2026-11-23",
+        "orders": 1111.0
+      },
+      {
+        "city": "Bengaluru",
+        "week_start": "2026-11-30",
+        "orders": 1223.0
+      },
+      {
+        "city": "Gurugram",
+        "week_start": "2026-11-30",
+        "orders": 619.0
+      },
+      {
+        "city": "Hyderabad",
+        "week_start": "2026-11-30",
+        "orders": 585.0
+      },
+      {
+        "city": "Mumbai",
+        "week_start": "2026-11-30",
+        "orders": 1111.0
+      },
+      {
+        "city": "Bengaluru",
+        "week_start": "2026-12-07",
+        "orders": 1223.0
+      },
+      {
+        "city": "Gurugram",
+        "week_start": "2026-12-07",
+        "orders": 619.0
+      },
+      {
+        "city": "Hyderabad",
+        "week_start": "2026-12-07",
+        "orders": 585.0
+      },
+      {
+        "city": "Mumbai",
+        "week_start": "2026-12-07",
+        "orders": 1111.0
+      },
+      {
+        "city": "Bengaluru",
+        "week_start": "2026-12-14",
+        "orders": 1223.0
+      },
+      {
+        "city": "Gurugram",
+        "week_start": "2026-12-14",
+        "orders": 619.0
+      },
+      {
+        "city": "Hyderabad",
+        "week_start": "2026-12-14",
+        "orders": 585.0
+      },
+      {
+        "city": "Mumbai",
+        "week_start": "2026-12-14",
+        "orders": 1111.0
+      }
+    ],
+    "four_week_total": {
+      "orders": 14152.0,
+      "orders_lower": 13290.0,
+      "orders_upper": 14192.0,
+      "gross_gmv": 6736495.491342681,
+      "contribution_margin": -331645.5421198418
+    },
+    "city_four_week_totals": [
+      {
+        "city": "Bengaluru",
+        "orders": 4892.0
+      },
+      {
+        "city": "Gurugram",
+        "orders": 2476.0
+      },
+      {
+        "city": "Hyderabad",
+        "orders": 2340.0
+      },
+      {
+        "city": "Mumbai",
+        "orders": 4444.0
+      }
+    ]
+  },
+  "snapshots": {
+    "All cities": {
+      "repeat_rate": 85.71587867975022,
+      "customers": 37580,
+      "orders": 173726,
+      "both_dayparts": 7740,
+      "frequency": [
+        {
+          "daypart": "Day",
+          "orders": 144383,
+          "customers": 36352,
+          "orders_per_customer": 3.971803477112676
+        },
+        {
+          "daypart": "Night",
+          "orders": 29343,
+          "customers": 8968,
+          "orders_per_customer": 3.271966993755576
+        }
+      ],
+      "distribution": [
+        {
+          "orders": "1",
+          "customers": 5863
+        },
+        {
+          "orders": "2",
+          "customers": 5894
+        },
+        {
+          "orders": "3\u20134",
+          "customers": 10095
+        },
+        {
+          "orders": "5\u20139",
+          "customers": 12375
+        },
+        {
+          "orders": "10+",
+          "customers": 3353
+        }
+      ],
+      "cohort": [
+        {
+          "cohort": "Night customer",
+          "customers": 8968,
+          "customers_with_daytime_orders": 7740,
+          "daytime_orders_per_customer": 3.439116859946477,
+          "daytime_gmv_per_customer": 1976.5446788581623
+        },
+        {
+          "cohort": "No night order",
+          "customers": 28612,
+          "customers_with_daytime_orders": 28612,
+          "daytime_orders_per_customer": 3.968300013980148,
+          "daytime_gmv_per_customer": 2283.5872535998883
+        }
+      ],
+      "weekly": [
+        {
+          "week_index": 0,
+          "daytime_orders_per_customer": 0.427743086529884
+        },
+        {
+          "week_index": 1,
+          "daytime_orders_per_customer": 0.429750223015165
+        },
+        {
+          "week_index": 2,
+          "daytime_orders_per_customer": 0.428523639607493
+        },
+        {
+          "week_index": 3,
+          "daytime_orders_per_customer": 0.43064228367529
+        },
+        {
+          "week_index": 4,
+          "daytime_orders_per_customer": 0.4242863514719
+        },
+        {
+          "week_index": 5,
+          "daytime_orders_per_customer": 0.437667261373773
+        },
+        {
+          "week_index": 6,
+          "daytime_orders_per_customer": 0.434768064228368
+        },
+        {
+          "week_index": 7,
+          "daytime_orders_per_customer": 0.425735950044603
+        }
+      ],
+      "city_repeat": [
+        {
+          "City": "Bengaluru",
+          "Night repeat %": 85.95014567821302
+        },
+        {
+          "City": "Gurugram",
+          "Night repeat %": 85.84965255843335
+        },
+        {
+          "City": "Hyderabad",
+          "Night repeat %": 84.67948717948718
+        },
+        {
+          "City": "Mumbai",
+          "Night repeat %": 85.96491228070175
+        }
+      ]
+    },
+    "Bengaluru": {
+      "repeat_rate": 85.95014567821302,
+      "customers": 12818,
+      "orders": 58749,
+      "both_dayparts": 2664,
+      "frequency": [
+        {
+          "daypart": "Day",
+          "orders": 48679,
+          "customers": 12393,
+          "orders_per_customer": 3.927943193738401
+        },
+        {
+          "daypart": "Night",
+          "orders": 10070,
+          "customers": 3089,
+          "orders_per_customer": 3.259954677889285
+        }
+      ],
+      "distribution": [
+        {
+          "orders": "1",
+          "customers": 2025
+        },
+        {
+          "orders": "2",
+          "customers": 2029
+        },
+        {
+          "orders": "3\u20134",
+          "customers": 3470
+        },
+        {
+          "orders": "5\u20139",
+          "customers": 4165
+        },
+        {
+          "orders": "10+",
+          "customers": 1129
+        }
+      ],
+      "cohort": [
+        {
+          "cohort": "Night customer",
+          "customers": 3089,
+          "customers_with_daytime_orders": 2664,
+          "daytime_orders_per_customer": 3.407898996438977,
+          "daytime_gmv_per_customer": 1971.2802492716091
+        },
+        {
+          "cohort": "No night order",
+          "customers": 9729,
+          "customers_with_daytime_orders": 9729,
+          "daytime_orders_per_customer": 3.92147188816939,
+          "daytime_gmv_per_customer": 2248.2287758248535
+        }
+      ],
+      "weekly": [
+        {
+          "week_index": 0,
+          "daytime_orders_per_customer": 0.42149562965361
+        },
+        {
+          "week_index": 1,
+          "daytime_orders_per_customer": 0.431531239883457
+        },
+        {
+          "week_index": 2,
+          "daytime_orders_per_customer": 0.417934606668825
+        },
+        {
+          "week_index": 3,
+          "daytime_orders_per_customer": 0.423438005827129
+        },
+        {
+          "week_index": 4,
+          "daytime_orders_per_customer": 0.42764648753642
+        },
+        {
+          "week_index": 5,
+          "daytime_orders_per_customer": 0.440595662026546
+        },
+        {
+          "week_index": 6,
+          "daytime_orders_per_customer": 0.429588863709938
+        },
+        {
+          "week_index": 7,
+          "daytime_orders_per_customer": 0.415668501133053
+        }
+      ],
+      "city_repeat": [
+        {
+          "City": "Bengaluru",
+          "Night repeat %": 85.95014567821302
+        }
+      ]
+    },
+    "Mumbai": {
+      "repeat_rate": 85.96491228070175,
+      "customers": 11284,
+      "orders": 53326,
+      "both_dayparts": 2370,
+      "frequency": [
+        {
+          "daypart": "Day",
+          "orders": 44353,
+          "customers": 10918,
+          "orders_per_customer": 4.062374061183367
+        },
+        {
+          "daypart": "Night",
+          "orders": 8973,
+          "customers": 2736,
+          "orders_per_customer": 3.279605263157895
+        }
+      ],
+      "distribution": [
+        {
+          "orders": "1",
+          "customers": 1690
+        },
+        {
+          "orders": "2",
+          "customers": 1769
+        },
+        {
+          "orders": "3\u20134",
+          "customers": 2991
+        },
+        {
+          "orders": "5\u20139",
+          "customers": 3746
+        },
+        {
+          "orders": "10+",
+          "customers": 1088
+        }
+      ],
+      "cohort": [
+        {
+          "cohort": "Night customer",
+          "customers": 2736,
+          "customers_with_daytime_orders": 2370,
+          "daytime_orders_per_customer": 3.591374269005848,
+          "daytime_gmv_per_customer": 2062.3087061403508
+        },
+        {
+          "cohort": "No night order",
+          "customers": 8548,
+          "customers_with_daytime_orders": 8548,
+          "daytime_orders_per_customer": 4.039190453907347,
+          "daytime_gmv_per_customer": 2323.822266027141
+        }
+      ],
+      "weekly": [
+        {
+          "week_index": 0,
+          "daytime_orders_per_customer": 0.43859649122807
+        },
+        {
+          "week_index": 1,
+          "daytime_orders_per_customer": 0.444444444444444
+        },
+        {
+          "week_index": 2,
+          "daytime_orders_per_customer": 0.444809941520468
+        },
+        {
+          "week_index": 3,
+          "daytime_orders_per_customer": 0.45577485380117
+        },
+        {
+          "week_index": 4,
+          "daytime_orders_per_customer": 0.442616959064327
+        },
+        {
+          "week_index": 5,
+          "daytime_orders_per_customer": 0.453216374269006
+        },
+        {
+          "week_index": 6,
+          "daytime_orders_per_customer": 0.458333333333333
+        },
+        {
+          "week_index": 7,
+          "daytime_orders_per_customer": 0.453581871345029
+        }
+      ],
+      "city_repeat": [
+        {
+          "City": "Mumbai",
+          "Night repeat %": 85.96491228070175
+        }
+      ]
+    },
+    "Gurugram": {
+      "repeat_rate": 85.84965255843335,
+      "customers": 6776,
+      "orders": 31009,
+      "both_dayparts": 1364,
+      "frequency": [
+        {
+          "daypart": "Day",
+          "orders": 25770,
+          "customers": 6557,
+          "orders_per_customer": 3.930150983681562
+        },
+        {
+          "daypart": "Night",
+          "orders": 5239,
+          "customers": 1583,
+          "orders_per_customer": 3.30953885028427
+        }
+      ],
+      "distribution": [
+        {
+          "orders": "1",
+          "customers": 1065
+        },
+        {
+          "orders": "2",
+          "customers": 1056
+        },
+        {
+          "orders": "3\u20134",
+          "customers": 1854
+        },
+        {
+          "orders": "5\u20139",
+          "customers": 2230
+        },
+        {
+          "orders": "10+",
+          "customers": 571
+        }
+      ],
+      "cohort": [
+        {
+          "cohort": "Night customer",
+          "customers": 1583,
+          "customers_with_daytime_orders": 1364,
+          "daytime_orders_per_customer": 3.307643714466203,
+          "daytime_gmv_per_customer": 1893.5237207833227
+        },
+        {
+          "cohort": "No night order",
+          "customers": 5193,
+          "customers_with_daytime_orders": 5193,
+          "daytime_orders_per_customer": 3.954169073753129,
+          "daytime_gmv_per_customer": 2288.5808415174274
+        }
+      ],
+      "weekly": [
+        {
+          "week_index": 0,
+          "daytime_orders_per_customer": 0.404927353126974
+        },
+        {
+          "week_index": 1,
+          "daytime_orders_per_customer": 0.416298168035376
+        },
+        {
+          "week_index": 2,
+          "daytime_orders_per_customer": 0.43461781427669
+        },
+        {
+          "week_index": 3,
+          "daytime_orders_per_customer": 0.401768793430196
+        },
+        {
+          "week_index": 4,
+          "daytime_orders_per_customer": 0.396715097915351
+        },
+        {
+          "week_index": 5,
+          "daytime_orders_per_customer": 0.423878711307644
+        },
+        {
+          "week_index": 6,
+          "daytime_orders_per_customer": 0.418825015792798
+        },
+        {
+          "week_index": 7,
+          "daytime_orders_per_customer": 0.410612760581175
+        }
+      ],
+      "city_repeat": [
+        {
+          "City": "Gurugram",
+          "Night repeat %": 85.84965255843335
+        }
+      ]
+    },
+    "Hyderabad": {
+      "repeat_rate": 84.67948717948718,
+      "customers": 6702,
+      "orders": 30642,
+      "both_dayparts": 1342,
+      "frequency": [
+        {
+          "daypart": "Day",
+          "orders": 25581,
+          "customers": 6484,
+          "orders_per_customer": 3.945249845774213
+        },
+        {
+          "daypart": "Night",
+          "orders": 5061,
+          "customers": 1560,
+          "orders_per_customer": 3.244230769230769
+        }
+      ],
+      "distribution": [
+        {
+          "orders": "1",
+          "customers": 1083
+        },
+        {
+          "orders": "2",
+          "customers": 1040
+        },
+        {
+          "orders": "3\u20134",
+          "customers": 1780
+        },
+        {
+          "orders": "5\u20139",
+          "customers": 2234
+        },
+        {
+          "orders": "10+",
+          "customers": 565
+        }
+      ],
+      "cohort": [
+        {
+          "cohort": "Night customer",
+          "customers": 1560,
+          "customers_with_daytime_orders": 1342,
+          "daytime_orders_per_customer": 3.367307692307692,
+          "daytime_gmv_per_customer": 1920.7969999999998
+        },
+        {
+          "cohort": "No night order",
+          "customers": 5142,
+          "customers_with_daytime_orders": 5142,
+          "daytime_orders_per_customer": 3.953325554259043,
+          "daytime_gmv_per_customer": 2278.558479190976
+        }
+      ],
+      "weekly": [
+        {
+          "week_index": 0,
+          "daytime_orders_per_customer": 0.444230769230769
+        },
+        {
+          "week_index": 1,
+          "daytime_orders_per_customer": 0.414102564102564
+        },
+        {
+          "week_index": 2,
+          "daytime_orders_per_customer": 0.41474358974359
+        },
+        {
+          "week_index": 3,
+          "daytime_orders_per_customer": 0.430128205128205
+        },
+        {
+          "week_index": 4,
+          "daytime_orders_per_customer": 0.413461538461538
+        },
+        {
+          "week_index": 5,
+          "daytime_orders_per_customer": 0.418589743589744
+        },
+        {
+          "week_index": 6,
+          "daytime_orders_per_customer": 0.419871794871795
+        },
+        {
+          "week_index": 7,
+          "daytime_orders_per_customer": 0.412179487179487
+        }
+      ],
+      "city_repeat": [
+        {
+          "City": "Hyderabad",
+          "Night repeat %": 84.67948717948718
+        }
+      ]
+    }
+  }
+}
